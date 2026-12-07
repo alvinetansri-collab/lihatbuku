@@ -1,16 +1,27 @@
 <?php
 session_start();
 
-$koneksi = mysqli_connect("localhost", "root", "");
+$dbHost = getenv("DB_HOST") ?: "localhost";
+$dbUser = getenv("DB_USER") ?: "root";
+$dbPass = getenv("DB_PASS") !== false ? getenv("DB_PASS") : "";
+$dbName = getenv("DB_NAME") ?: "lihatbuku";
+$dbPort = getenv("DB_PORT") ? (int) getenv("DB_PORT") : 3306;
 
-if (!$koneksi) {
-    die("Koneksi database gagal: " . mysqli_connect_error());
+if (getenv("DB_HOST")) {
+    $koneksi = mysqli_connect($dbHost, $dbUser, $dbPass, $dbName, $dbPort);
+    if (!$koneksi) {
+        die("Koneksi database gagal: " . mysqli_connect_error());
+    }
+    mysqli_set_charset($koneksi, "utf8mb4");
+} else {
+    $koneksi = mysqli_connect($dbHost, $dbUser, $dbPass, "", $dbPort);
+    if (!$koneksi) {
+        die("Koneksi database gagal: " . mysqli_connect_error());
+    }
+    mysqli_set_charset($koneksi, "utf8mb4");
+    mysqli_query($koneksi, "CREATE DATABASE IF NOT EXISTS `$dbName`");
+    mysqli_select_db($koneksi, $dbName);
 }
-
-mysqli_set_charset($koneksi, "utf8mb4");
-
-mysqli_query($koneksi, "CREATE DATABASE IF NOT EXISTS lihatbuku");
-mysqli_select_db($koneksi, "lihatbuku");
 
 
 mysqli_query($koneksi, "CREATE TABLE IF NOT EXISTS users (
